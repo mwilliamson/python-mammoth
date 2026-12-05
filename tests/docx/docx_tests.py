@@ -72,6 +72,39 @@ def test_error_is_raised_when_main_document_part_does_not_exist():
         str(error),
     )
 
+
+def test_when_main_document_part_is_empty_then_error_is_raised():
+    fileobj = _create_zip({
+        "word/document.xml": textwrap.dedent("""\
+            <?xml version="1.0" encoding="utf-8" ?>
+        """),
+    })
+
+    error = assert_raises(IOError, lambda: docx.read(fileobj=fileobj))
+
+    assert_equal(
+        "Main document part is missing root element. Are you sure this is a valid .docx file?",
+        str(error),
+    )
+
+
+def test_when_part_other_than_main_document_is_empty_then_part_is_ignored():
+    fileobj = _create_zip({
+        "word/document.xml": textwrap.dedent("""\
+            <?xml version="1.0" encoding="utf-8" ?>
+            <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+                <w:body/>
+            </w:document>
+        """),
+        "word/footnotes.xml": textwrap.dedent("""\
+            <?xml version="1.0" encoding="utf-8" ?>
+        """),
+    })
+    result = docx.read(fileobj=fileobj)
+    expected_document = documents.document([])
+    assert_equal(expected_document, result.value)
+
+
 class PartPathsTests(object):
     def test_main_document_part_is_found_using_package_relationships(self):
         fileobj = _create_zip({

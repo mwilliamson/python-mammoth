@@ -12,7 +12,7 @@ from .styles_xml import read_styles_xml_element, Styles
 from .notes_xml import read_endnotes_xml_element, read_footnotes_xml_element
 from .comments_xml import read_comments_xml_element
 from .files import Files
-from . import body_xml, office_xml
+from . import body_xml, office_xml, xmlparser
 from ..zips import open_zip
 
 
@@ -125,14 +125,17 @@ def _read_comments(read_part_with_body, part_paths):
 
 
 def _read_document(zip_file, read_part_with_body, notes, comments, part_paths):
-    return read_part_with_body(
-        part_paths.main_document,
-        partial(
-            read_document_xml_element,
-            notes=notes,
-            comments=comments,
-        ),
-    )
+    try:
+        return read_part_with_body(
+            part_paths.main_document,
+            partial(
+                read_document_xml_element,
+                notes=notes,
+                comments=comments,
+            ),
+        )
+    except xmlparser.NoRootElementError:
+        raise IOError("Main document part is missing root element. Are you sure this is a valid .docx file?")
 
 
 def _part_with_body_reader(document_path, zip_file, part_paths, external_file_access):
@@ -198,7 +201,10 @@ def _read_relationships(zip_file, name):
 
 def _try_read_entry_or_default(zip_file, name, reader, default):
     if zip_file.exists(name):
-        return _read_entry(zip_file, name, reader)
+        try:
+            return _read_entry(zip_file, name, reader)
+        except xmlparser.NoRootElementError:
+            return default
     else:
         return default
 

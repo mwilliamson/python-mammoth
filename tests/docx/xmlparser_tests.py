@@ -2,7 +2,7 @@ import io
 
 import pytest
 
-from mammoth.docx.xmlparser import parse_xml, element as xml_element, text as xml_text
+from mammoth.docx.xmlparser import parse_xml, element as xml_element, text as xml_text, NoRootElementError
 from ..testing import assert_equal
 
 
@@ -58,6 +58,13 @@ def test_whitespace_between_xml_declaration_and_root_tag_is_ignored():
 
 def test_error_if_xml_is_badly_formed():
     pytest.raises(Exception, lambda: _parse_xml_string(b'<bo'))
+
+
+def test_when_document_is_missing_root_element_then_error_is_raised():
+    pytest.raises(
+        NoRootElementError,
+        lambda: _parse_xml_string(b'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'),
+    )
 
 
 class FindChildTests(object):
