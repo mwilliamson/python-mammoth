@@ -1,6 +1,6 @@
 from __future__ import unicode_literals
 
-from mammoth.writers.markdown import MarkdownWriter
+from mammoth.writers.markdown import MarkdownWriter, _escape_markdown
 from ..testing import assert_equal
 
 
@@ -207,6 +207,17 @@ def test_numbering_is_separate_for_nested_list_and_parent_list():
     writer.end("ol")
     assert_equal("1. Fruit\n\t1. Apple\n\t2. Banana\n2. Condiments\n\n", writer.as_string())
 
+
+def test_html_tag_characters_are_escaped():
+    escaped = _escape_markdown("<br/>")
+
+    assert_equal(r"\<br/\>", escaped)
+
+
+def test_html_entity_characters_are_escaped():
+    escaped = _escape_markdown("&amp;")
+
+    assert_equal(r"\&amp;", escaped)
 
 
 def _create_writer():

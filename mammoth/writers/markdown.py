@@ -204,4 +204,4 @@ class MarkdownWriter(Writer):
 
 
 def _escape_markdown(value):
-    return re.sub(r"([\`\*_\{\}\[\]\(\)\#\+\-\.\!])", r"\\\1", re.sub("\\\\", "\\\\\\\\", value))
+    return re.sub(r"([\`\*_\{\}\[\]\(\)\#\+\-\.\!<>&])", r"\\\1", re.sub("\\\\", "\\\\\\\\", value))

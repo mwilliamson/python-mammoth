@@ -1,3 +1,9 @@
+# 1.13.1
+
+* Escape HTML tag and entity characters in Markdown writer. This avoids some
+  cases where source documents could inject arbitrary HTML into the converted
+  document.
+
 # 1.13.0
 
 * Read the children of w:customXml elements.
