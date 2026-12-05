@@ -33,7 +33,7 @@ def read(fileobj, external_file_access=False):
         _read_notes(read_part_with_body, part_paths),
         _read_comments(read_part_with_body, part_paths),
     ]).bind(lambda referents:
-        _read_document(zip_file, read_part_with_body, notes=referents[0], comments=referents[1], part_paths=part_paths)
+        _read_document(read_part_with_body, notes=referents[0], comments=referents[1], part_paths=part_paths)
     )
 
 
@@ -124,7 +124,7 @@ def _read_comments(read_part_with_body, part_paths):
     )
 
 
-def _read_document(zip_file, read_part_with_body, notes, comments, part_paths):
+def _read_document(read_part_with_body, notes, comments, part_paths):
     try:
         return read_part_with_body(
             part_paths.main_document,
