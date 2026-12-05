@@ -1,5 +1,4 @@
 import xml.dom.minidom
-import xml.parsers.expat.errors
 
 import cobble
 
@@ -75,9 +74,6 @@ XmlElement.node_type = node_types.element
 XmlText.node_type = node_types.text
 
 
-class NoRootElementError(Exception):
-    pass
-
 
 def parse_xml(fileobj, namespace_mapping=None):
     if namespace_mapping is None:
@@ -85,13 +81,7 @@ def parse_xml(fileobj, namespace_mapping=None):
     else:
         namespace_prefixes = dict((uri, prefix) for prefix, uri in namespace_mapping)
 
-    try:
-        document = xml.dom.minidom.parse(fileobj)
-    except xml.parsers.expat.ExpatError as error:
-        if error.code == xml.parsers.expat.errors.codes[xml.parsers.expat.errors.XML_ERROR_NO_ELEMENTS]:
-            raise NoRootElementError()
-        else:
-            raise
+    document = xml.dom.minidom.parse(fileobj)
 
     def convert_node(node):
         if node.nodeType == xml.dom.Node.ELEMENT_NODE:

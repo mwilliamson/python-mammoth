@@ -2,16 +2,8 @@ from __future__ import unicode_literals
 
 import io
 
-import pytest
-
 from mammoth.docx import xmlparser as xml, office_xml
 from ..testing import assert_equal
-
-
-def test_when_document_is_missing_root_element_then_none_is_returned():
-    xml_string = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-
-    pytest.raises(xml.NoRootElementError, lambda: office_xml.read(io.StringIO(xml_string)))
 
 
 class AlternateContentTests(object):
